@@ -6,18 +6,23 @@ import { MOCK_GUARDIAN, MOCK_ACTIVITIES, INITIAL_PAYMENTS } from '@/lib/store';
 import { executeDataConnectMutation } from '@/lib/dataconnect-client';
 import { Navbar } from '@/components/Navbar';
 import { UploadVoucherModal } from '@/components/UploadVoucherModal';
+import { OnboardingModal } from '@/components/OnboardingModal';
 import { AuthGuard } from '@/components/AuthGuard';
+import { auth } from '@/lib/firebase';
 import { CreditCard, CheckCircle2, Clock, ShieldCheck, AlertCircle, Check, X, Calendar, DollarSign, Upload, CheckSquare } from 'lucide-react';
 
 export default function Home() {
-  const [guardian] = useState<GuardianUser>(MOCK_GUARDIAN);
-  const [selectedStudent, setSelectedStudent] = useState<StudentProfile>(MOCK_GUARDIAN.students[0]);
+  const [guardian, setGuardian] = useState<GuardianUser>(MOCK_GUARDIAN);
+  const [selectedStudent, setSelectedStudent] = useState<StudentProfile | null>(MOCK_GUARDIAN.students[0] || null);
   const [payments, setPayments] = useState<PaymentRecord[]>(INITIAL_PAYMENTS);
   const [activities] = useState<Activity[]>(MOCK_ACTIVITIES);
 
   const [activeTab, setActiveTab] = useState<'pagos' | 'actividades' | 'validaciones'>('pagos');
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const currentUser = auth.currentUser;
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -25,7 +30,7 @@ export default function Home() {
   };
 
   // Student Filtered Payments
-  const studentPayments = payments.filter((p) => p.studentId === selectedStudent.id);
+  const studentPayments = selectedStudent ? payments.filter((p) => p.studentId === selectedStudent.id) : [];
   const totalPaid = studentPayments
     .filter((p) => p.validationStatus === 'VALIDADA')
     .reduce((acc, p) => acc + p.totalChargedAmount, 0);
@@ -42,6 +47,7 @@ export default function Home() {
     bank: string;
     voucherUrl: string;
   }) => {
+    if (!selectedStudent) return;
     const newPay: PaymentRecord = {
       id: `pay-${Date.now()}`,
       studentId: selectedStudent.id,
@@ -343,6 +349,23 @@ export default function Home() {
         student={selectedStudent}
         activities={activities}
         onVoucherUploaded={handleVoucherUploaded}
+      />
+
+      {/* Onboarding Profile Completion Modal */}
+      <OnboardingModal
+        isOpen={isOnboardingOpen}
+        email={currentUser?.email || ''}
+        uid={currentUser?.uid || ''}
+        defaultName={currentUser?.displayName || ''}
+        onComplete={(userData) => {
+          setGuardian((prev) => ({
+            ...prev,
+            fullName: userData.fullName,
+            rut: userData.rut,
+          }));
+          setIsOnboardingOpen(false);
+          showToast('Registro de usuario completado exitosamente');
+        }}
       />
       </div>
     </AuthGuard>

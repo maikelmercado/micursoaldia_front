@@ -9,7 +9,7 @@ import { X, Upload } from 'lucide-react';
 interface UploadVoucherModalProps {
   isOpen: boolean;
   onClose: () => void;
-  student: StudentProfile;
+  student: StudentProfile | null;
   activities: Activity[];
   onVoucherUploaded: (paymentData: {
     activityId?: string;
@@ -63,11 +63,11 @@ export function UploadVoucherModal({
     const activityObj = activities.find((a) => a.id === selectedActivityId);
     const activityName = activityObj ? activityObj.name : 'Cuota de Curso';
     const finalVoucherUrl =
-      uploadedFileUrl || `vouchers/${student.schoolName}/${student.courseName}/${student.id}/${reference}.pdf`;
+      uploadedFileUrl || `vouchers/${student?.schoolName || 'colegio'}/${student?.courseName || 'curso'}/${student?.id || 'std'}/${reference}.pdf`;
 
     // Execute DataConnect Mutation CreatePayment
     await executeDataConnectMutation('CreatePayment', {
-      studentId: student.id,
+      studentId: student?.id || 'std-001',
       uploadedByUserId: 'usr-01',
       activityId: selectedActivityId || null,
       transactionReference: reference,
@@ -99,7 +99,7 @@ export function UploadVoucherModal({
             <Upload className="w-5 h-5 text-sky-400" />
             <div>
               <h2 className="text-base font-bold text-white">Subir Comprobante de Pago</h2>
-              <p className="text-xs text-slate-400">Alumno: {student.firstNames} {student.paternalLastName}</p>
+              <p className="text-xs text-slate-400">Alumno: {student ? `${student.firstNames} ${student.paternalLastName}` : 'Sin seleccionar'}</p>
             </div>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-white">
