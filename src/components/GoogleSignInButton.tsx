@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { loginWithGoogle } from '@/lib/firebase';
-import { Loader2 } from 'lucide-react';
+import { Loader2, AlertCircle } from 'lucide-react';
 
 interface GoogleSignInButtonProps {
   onSuccess?: () => void;
@@ -19,9 +19,18 @@ export function GoogleSignInButton({ onSuccess, text = 'Iniciar sesión con Goog
     try {
       await loginWithGoogle();
       if (onSuccess) onSuccess();
-    } catch (err) {
-      console.error('Login error:', err);
-      setError('No se pudo completar el inicio de sesión con Google. Reintenta.');
+    } catch (err: any) {
+      console.error('Google Sign-In Error:', err);
+      const code = err?.code || '';
+      if (code === 'auth/operation-not-allowed') {
+        setError('El proveedor de inicio de sesión con Google debe habilitarse en Firebase Console -> Authentication -> Sign-in method.');
+      } else if (code === 'auth/unauthorized-domain') {
+        setError('Este dominio debe agregarse a la lista de Dominios Autorizados en Firebase Console -> Authentication -> Settings -> Authorized domains.');
+      } else if (code === 'auth/popup-closed-by-user') {
+        setError('Se cerró la ventana de inicio de sesión de Google antes de completar.');
+      } else {
+        setError(`Error Firebase Auth (${code || 'desconocido'}). Revisa la consola o configuración.`);
+      }
     } finally {
       setLoading(false);
     }
@@ -30,8 +39,12 @@ export function GoogleSignInButton({ onSuccess, text = 'Iniciar sesión con Goog
   return (
     <div className="w-full max-w-sm">
       {error && (
-        <div className="mb-3 p-2.5 rounded-lg bg-rose-950/60 border border-rose-800 text-rose-300 text-xs text-center font-medium">
-          {error}
+        <div className="mb-4 p-3 rounded-xl bg-amber-950/80 border border-amber-800/80 text-amber-200 text-xs text-left font-medium space-y-1">
+          <div className="flex items-center gap-1.5 font-bold text-amber-300">
+            <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" />
+            <span>Configuración de Firebase Auth</span>
+          </div>
+          <p className="leading-relaxed">{error}</p>
         </div>
       )}
 
