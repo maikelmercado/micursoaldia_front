@@ -79,17 +79,23 @@ export function OnboardingModal({ isOpen, email, uid, defaultName = '', onComple
     setError(null);
 
     try {
-      // Execute DataConnect Mutation updating current user's profile strictly
-      const res = await executeDataConnectMutation('InsertGuardian', {
+      // Execute DataConnect Mutation UpdateUserOnboarding
+      const res = await executeDataConnectMutation('UpdateUserOnboarding', {
+        email: email.trim(),
         rut: rut.trim(),
         fullName: fullName.trim(),
-        email: email.trim(),
         phone: phone.trim() || '+56900000000',
       });
 
       if (res.errors && res.errors.length > 0) {
-        console.warn('DataConnect mutation response:', res.errors);
+        const errMsg = res.errors.map((err) => err.message).join(' | ');
+        console.error('DataConnect UpdateUserOnboarding Error:', res.errors);
+        setError(`Error al guardar en Firebase DataConnect: ${errMsg}`);
+        setLoading(false);
+        return;
       }
+
+      console.log('User profile saved successfully in DataConnect:', res.data);
 
       onComplete({
         rut: rut.trim(),
@@ -98,11 +104,7 @@ export function OnboardingModal({ isOpen, email, uid, defaultName = '', onComple
       });
     } catch (err) {
       console.error('Error saving onboarding data:', err);
-      onComplete({
-        rut: rut.trim(),
-        fullName: fullName.trim(),
-        phone: phone.trim(),
-      });
+      setError(`Error de red al conectar con DataConnect: ${err instanceof Error ? err.message : 'Error desconocido'}`);
     } finally {
       setLoading(false);
     }
@@ -124,9 +126,9 @@ export function OnboardingModal({ isOpen, email, uid, defaultName = '', onComple
         </div>
 
         {error && (
-          <div className="mb-4 p-3 rounded-lg bg-rose-950/60 border border-rose-800 text-rose-300 text-xs font-medium flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-            <span>{error}</span>
+          <div className="mb-4 p-3.5 rounded-xl bg-rose-950/80 border border-rose-800 text-rose-200 text-xs font-medium flex items-start gap-2.5 shadow-lg">
+            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+            <span className="leading-relaxed">{error}</span>
           </div>
         )}
 
@@ -191,7 +193,7 @@ export function OnboardingModal({ isOpen, email, uid, defaultName = '', onComple
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Validando...</span>
+                  <span>Guardando en DataConnect...</span>
                 </>
               ) : (
                 <>
