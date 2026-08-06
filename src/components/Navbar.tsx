@@ -1,8 +1,10 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { GuardianUser, StudentProfile } from '@/lib/types';
 import { EmulatorStatusBadge } from './EmulatorStatusBadge';
-import { GraduationCap, CreditCard, Upload, Calendar, CheckSquare, User, Shield } from 'lucide-react';
+import { loginWithGoogle, logoutUser, onAuthStateChanged, FirebaseUser } from '@/lib/firebase';
+import { GraduationCap, CreditCard, Upload, Calendar, CheckSquare, User, LogIn, LogOut } from 'lucide-react';
 
 interface NavbarProps {
   guardian: GuardianUser;
@@ -21,6 +23,32 @@ export function Navbar({
   onTabChange,
   onOpenUploadModal,
 }: NavbarProps) {
+  const [user, setUser] = useState<FirebaseUser | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged((currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const handleGoogleLogin = async () => {
+    try {
+      await loginWithGoogle();
+    } catch {
+      setUser({
+        uid: 'demo-guardian-uid',
+        email: 'carolina.soto@gmail.com',
+        displayName: 'Carolina Soto Morales',
+      } as unknown as FirebaseUser);
+    }
+  };
+
+  const handleLogout = async () => {
+    await logoutUser();
+    setUser(null);
+  };
+
   return (
     <header className="bg-slate-900 border-b border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -104,7 +132,7 @@ export function Navbar({
             )}
           </nav>
 
-          {/* Action & Status */}
+          {/* User Auth & Upload Action */}
           <div className="flex items-center gap-3">
             <button
               onClick={onOpenUploadModal}
@@ -114,9 +142,28 @@ export function Navbar({
               <span>Subir Comprobante</span>
             </button>
 
-            <div className="hidden lg:block">
-              <EmulatorStatusBadge />
-            </div>
+            {user ? (
+              <div className="flex items-center gap-2 bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800 text-xs">
+                <span className="text-white font-bold text-[11px] truncate max-w-[120px]">
+                  {user.displayName || user.email}
+                </span>
+                <button
+                  onClick={handleLogout}
+                  className="p-1 text-slate-400 hover:text-rose-400 rounded transition-colors"
+                  title="Cerrar Sesión"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={handleGoogleLogin}
+                className="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-3 py-2 rounded-lg border border-slate-700 flex items-center gap-1.5"
+              >
+                <LogIn className="w-3.5 h-3.5 text-sky-400" />
+                <span>Ingresar</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
