@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { GuardianUser, StudentProfile } from '@/lib/types';
 import { EmulatorStatusBadge } from './EmulatorStatusBadge';
-import { loginWithGoogle, logoutUser, onAuthStateChanged, FirebaseUser } from '@/lib/firebase';
+import { auth, loginWithGoogle, logoutUser, onAuthStateChanged, FirebaseUser } from '@/lib/firebase';
 import { GraduationCap, CreditCard, Upload, Calendar, CheckSquare, User, LogIn, LogOut } from 'lucide-react';
 
 interface NavbarProps {
@@ -26,7 +26,7 @@ export function Navbar({
   const [user, setUser] = useState<FirebaseUser | null>(null);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged((currentUser) => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser: FirebaseUser | null) => {
       setUser(currentUser);
     });
     return () => unsubscribe();

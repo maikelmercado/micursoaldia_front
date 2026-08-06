@@ -6,6 +6,7 @@ import { MOCK_GUARDIAN, MOCK_ACTIVITIES, INITIAL_PAYMENTS } from '@/lib/store';
 import { executeDataConnectMutation } from '@/lib/dataconnect-client';
 import { Navbar } from '@/components/Navbar';
 import { UploadVoucherModal } from '@/components/UploadVoucherModal';
+import { AuthGuard } from '@/components/AuthGuard';
 import { CreditCard, CheckCircle2, Clock, ShieldCheck, AlertCircle, Check, X, Calendar, DollarSign, Upload, CheckSquare } from 'lucide-react';
 
 export default function Home() {
@@ -79,7 +80,8 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased">
+    <AuthGuard>
+      <div className="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased">
       {/* Toast */}
       {toastMessage && (
         <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 bg-slate-900 border border-slate-700 text-white font-semibold text-xs px-4 py-3 rounded-xl shadow-xl">
@@ -342,6 +344,7 @@ export default function Home() {
         activities={activities}
         onVoucherUploaded={handleVoucherUploaded}
       />
-    </div>
+      </div>
+    </AuthGuard>
   );
 }
