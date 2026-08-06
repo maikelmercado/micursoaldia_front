@@ -1,24 +1,34 @@
-export const DATACONNECT_EMULATOR_HOST = process.env.NEXT_PUBLIC_DATACONNECT_EMULATOR_HOST || 'http://localhost:50001';
-export const PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'demo-micursoaldia';
+// DataConnect Client targeting real Cloud Firebase DataConnect Service in Production
+export const PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'micursoaldia';
 export const LOCATION = process.env.NEXT_PUBLIC_FIREBASE_LOCATION || 'us-central1';
 export const SERVICE_ID = process.env.NEXT_PUBLIC_FIREBASE_SERVICE_ID || 'micursoaldiasqlconnect';
 export const CONNECTOR_ID = 'schooladmin';
 
-const BASE_URL = `${DATACONNECT_EMULATOR_HOST}/v1alpha/projects/${PROJECT_ID}/locations/${LOCATION}/services/${SERVICE_ID}/connectors/${CONNECTOR_ID}`;
+function getBaseUrl(): string {
+  if (typeof window !== 'undefined' && window.location.hostname === 'localhost' && process.env.NEXT_PUBLIC_USE_EMULATOR === 'true') {
+    return `http://localhost:50001/v1alpha/projects/${PROJECT_ID}/locations/${LOCATION}/services/${SERVICE_ID}/connectors/${CONNECTOR_ID}`;
+  }
+  return `https://dataconnect.googleapis.com/v1alpha/projects/${PROJECT_ID}/locations/${LOCATION}/services/${SERVICE_ID}/connectors/${CONNECTOR_ID}`;
+}
 
 export interface GraphQLResponse<T> {
   data?: T;
-  errors?: Array<{ message: string }>;
+  errors?: Array<{ message: string; extensions?: Record<string, unknown> }>;
 }
 
 export async function executeDataConnectQuery<T>(
   operationName: string,
-  variables: Record<string, unknown> = {}
+  variables: Record<string, unknown> = {},
+  authHeaders: Record<string, string> = {}
 ): Promise<GraphQLResponse<T>> {
   try {
-    const res = await fetch(`${BASE_URL}:executeQuery`, {
+    const url = `${getBaseUrl()}:executeQuery`;
+    const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...authHeaders,
+      },
       body: JSON.stringify({
         name: `projects/${PROJECT_ID}/locations/${LOCATION}/services/${SERVICE_ID}/connectors/${CONNECTOR_ID}`,
         operationName,
@@ -26,21 +36,36 @@ export async function executeDataConnectQuery<T>(
       }),
       cache: 'no-store',
     });
-    if (!res.ok) return { errors: [{ message: await res.text() }] };
-    return (await res.json()) as GraphQLResponse<T>;
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      return {
+        errors: [{ message: `HTTP Error ${response.status}: ${errorText}` }],
+      };
+    }
+
+    const json = await response.json();
+    return json as GraphQLResponse<T>;
   } catch (error) {
-    return { errors: [{ message: error instanceof Error ? error.message : 'Error DataConnect' }] };
+    return {
+      errors: [{ message: error instanceof Error ? error.message : 'Error al conectar con Firebase DataConnect' }],
+    };
   }
 }
 
 export async function executeDataConnectMutation<T>(
   operationName: string,
-  variables: Record<string, unknown> = {}
+  variables: Record<string, unknown> = {},
+  authHeaders: Record<string, string> = {}
 ): Promise<GraphQLResponse<T>> {
   try {
-    const res = await fetch(`${BASE_URL}:executeMutation`, {
+    const url = `${getBaseUrl()}:executeMutation`;
+    const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...authHeaders,
+      },
       body: JSON.stringify({
         name: `projects/${PROJECT_ID}/locations/${LOCATION}/services/${SERVICE_ID}/connectors/${CONNECTOR_ID}`,
         operationName,
@@ -48,18 +73,19 @@ export async function executeDataConnectMutation<T>(
       }),
       cache: 'no-store',
     });
-    if (!res.ok) return { errors: [{ message: await res.text() }] };
-    return (await res.json()) as GraphQLResponse<T>;
-  } catch (error) {
-    return { errors: [{ message: error instanceof Error ? error.message : 'Error DataConnect' }] };
-  }
-}
 
-export async function checkEmulatorHealth(): Promise<boolean> {
-  try {
-    const res = await fetch(`${DATACONNECT_EMULATOR_HOST}/`, { method: 'GET' });
-    return res.status < 500;
-  } catch {
-    return false;
+    if (!response.ok) {
+      const errorText = await response.text();
+      return {
+        errors: [{ message: `HTTP Error ${response.status}: ${errorText}` }],
+      };
+    }
+
+    const json = await response.json();
+    return json as GraphQLResponse<T>;
+  } catch (error) {
+    return {
+      errors: [{ message: error instanceof Error ? error.message : 'Error al ejecutar mutación DataConnect' }],
+    };
   }
 }

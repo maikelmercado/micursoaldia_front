@@ -8,7 +8,7 @@ import { GraduationCap, CreditCard, Upload, Calendar, CheckSquare, User, LogIn, 
 
 interface NavbarProps {
   guardian: GuardianUser;
-  selectedStudent: StudentProfile;
+  selectedStudent: StudentProfile | null;
   onSelectStudent: (student: StudentProfile) => void;
   activeTab: 'pagos' | 'actividades' | 'validaciones';
   onTabChange: (tab: 'pagos' | 'actividades' | 'validaciones') => void;
@@ -72,7 +72,7 @@ export function Navbar({
               <User className="w-4 h-4 text-sky-400" />
               <span className="text-slate-400 font-medium">Alumno:</span>
               <select
-                value={selectedStudent.id}
+                value={selectedStudent?.id || ''}
                 onChange={(e) => {
                   const st = guardian.students.find((s) => s.id === e.target.value);
                   if (st) onSelectStudent(st);

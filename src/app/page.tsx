@@ -106,13 +106,13 @@ export default function Home() {
         <div className="bg-slate-900 border border-slate-800 p-5 rounded-xl mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <span className="text-xs font-semibold text-sky-400 block uppercase mb-1">
-              Portal del Apoderado • {selectedStudent.schoolName}
+              Portal del Apoderado • {selectedStudent?.schoolName || 'Establecimiento Escolar'}
             </span>
             <h1 className="text-xl font-bold text-white">
-              Historial Financiero de {selectedStudent.firstNames} {selectedStudent.paternalLastName}
+              Historial Financiero {selectedStudent ? `de ${selectedStudent.firstNames} ${selectedStudent.paternalLastName}` : ''}
             </h1>
             <p className="text-xs text-slate-400 mt-0.5">
-              Curso: <strong className="text-slate-200">{selectedStudent.courseName}</strong> • Código: <span className="font-mono text-sky-400">{selectedStudent.code}</span>
+              Curso: <strong className="text-slate-200">{selectedStudent?.courseName || 'Sin asignar'}</strong> • Código: <span className="font-mono text-sky-400">{selectedStudent?.code || '-'}</span>
             </p>
           </div>
 
