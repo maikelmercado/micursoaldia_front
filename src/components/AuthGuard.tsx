@@ -12,6 +12,7 @@ interface AuthGuardProps {
 export function AuthGuard({ children }: AuthGuardProps) {
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const [selectedRole, setSelectedRole] = useState<string | null>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -35,7 +36,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
   if (!user) {
     return (
       <div className="min-h-screen bg-[#eef2f7] flex items-center justify-center p-4 font-sans">
-        <div className="bg-white rounded-[20px] border border-[#c8d4e3] w-full max-w-[380px] p-8 flex flex-col items-center shadow-sm">
+        <div className="bg-white rounded-[20px] border border-[#c8d4e3] w-full max-w-[420px] p-8 flex flex-col items-center shadow-sm">
           
           {/* LOGO SVG from mockup */}
           <svg width="110" height="110" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
@@ -89,8 +90,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
             <input 
               type="email" 
               placeholder="usuario@ejemplo.com"
-              disabled
-              className="w-full h-[42px] border border-[#c5d0de] rounded-[10px] px-3.5 text-[14px] text-[#1a3566] bg-[#f7fafd] outline-none transition-colors focus:border-[#378ADD] focus:bg-white disabled:opacity-50"
+              className="w-full h-[42px] border border-[#c5d0de] rounded-[10px] px-3.5 text-[14px] text-[#1a3566] bg-[#f7fafd] outline-none transition-colors focus:border-[#378ADD] focus:bg-white"
             />
           </div>
 
@@ -101,8 +101,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
             <input 
               type="password" 
               placeholder="••••••••"
-              disabled
-              className="w-full h-[42px] border border-[#c5d0de] rounded-[10px] px-3.5 text-[14px] text-[#1a3566] bg-[#f7fafd] outline-none transition-colors focus:border-[#378ADD] focus:bg-white disabled:opacity-50"
+              className="w-full h-[42px] border border-[#c5d0de] rounded-[10px] px-3.5 text-[14px] text-[#1a3566] bg-[#f7fafd] outline-none transition-colors focus:border-[#378ADD] focus:bg-white"
             />
           </div>
 
@@ -111,17 +110,28 @@ export function AuthGuard({ children }: AuthGuardProps) {
           </div>
           <div className="flex flex-wrap gap-2 w-full mb-4">
             {['Apoderado', 'Tesorero', 'Presidente', 'Secretario', 'Vicepresidente'].map(role => (
-              <div key={role} className="px-3 py-1.5 rounded-full border border-[#c5d0de] text-[12px] font-medium cursor-not-allowed text-[#4a6080] bg-[#f0f4f8] opacity-60">
+              <div 
+                key={role} 
+                onClick={() => setSelectedRole(role)}
+                className={`px-3 py-1.5 rounded-full border text-[12px] font-medium cursor-pointer transition-all ${
+                  selectedRole === role 
+                    ? 'bg-[#1a3566] text-white border-[#1a3566]' 
+                    : 'border-[#c5d0de] text-[#4a6080] bg-[#f0f4f8] hover:border-[#378ADD] hover:text-[#1a3566]'
+                }`}
+              >
                 {role}
               </div>
             ))}
           </div>
 
-          <div className="text-[12px] text-[#378ADD] self-end cursor-pointer mb-4 mt-[-4px]">
+          <div className="text-[12px] text-[#378ADD] self-end cursor-pointer hover:underline mb-4 mt-[-4px]">
             ¿Olvidaste tu contraseña?
           </div>
 
-          <button disabled className="w-full h-[44px] bg-[#1a3566] opacity-50 cursor-not-allowed text-white rounded-xl text-[15px] font-medium flex items-center justify-center gap-2 transition-colors mb-4">
+          <button 
+            className="w-full h-[44px] bg-[#1a3566] hover:bg-[#22448a] text-white rounded-xl text-[15px] font-medium flex items-center justify-center gap-2 transition-colors mb-4"
+            onClick={() => alert("La autenticación por correo está en desarrollo. Por favor usa 'Ingresar con Google'.")}
+          >
             <Lock className="w-4 h-4" /> Ingresar con Contraseña
           </button>
 
