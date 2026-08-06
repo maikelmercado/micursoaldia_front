@@ -1,0 +1,11 @@
+# Firebase App Hosting Configuration for Next.js App Router
+env:
+  - name: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: micursoaldia
+  - name: NEXT_PUBLIC_DATACONNECT_EMULATOR_HOST
+    value: http://localhost:50001
+runConfig:
+  maxInstances: 10
+  concurrency: 80
+  cpu: 1
+  memoryMiB: 512

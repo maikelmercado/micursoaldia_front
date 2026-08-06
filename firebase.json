@@ -1,12 +1,14 @@
 {
   "hosting": {
     "site": "micursoaldia-app",
-    "public": "out",
-    "cleanUrls": true,
+    "source": ".",
     "ignore": [
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
-    ]
+    ],
+    "frameworksBackend": {
+      "region": "us-central1"
+    }
   }
 }

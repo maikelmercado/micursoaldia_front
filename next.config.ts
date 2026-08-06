@@ -1,10 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "export",
-  images: {
-    unoptimized: true,
-  },
+  // Enabled Next.js App Router Server Components & Dynamic SSR
 };
 
 export default nextConfig;
